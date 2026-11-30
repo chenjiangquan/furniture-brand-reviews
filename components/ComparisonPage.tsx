@@ -6,6 +6,7 @@ import { GermanyFurnitureComparison } from "@/components/GermanyFurnitureCompari
 import { JsonLd } from "@/components/JsonLd";
 import { LatestReviewCard } from "@/components/LatestReviewCard";
 import { RatingStars } from "@/components/RatingStars";
+import { UkSofaPurchaseComparison } from "@/components/UkSofaPurchaseComparison";
 import { getPublishedBlogs, shouldIndexBlog } from "@/lib/blogs";
 import { buildBreadcrumbSchema, buildFaqSchema, buildGraph, buildItemListSchema } from "@/lib/jsonLd";
 import { getRelatedBlogs, getRelatedCategories, getRelatedRankingPages } from "@/lib/internal-links";
@@ -198,6 +199,7 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
 
       <main className="mx-auto grid max-w-[1280px] gap-10 px-4 py-12 sm:px-6 lg:px-8">
         {data.comparison.slug === "xxxlutz-vs-ikea" ? <GermanyFurnitureComparison /> : null}
+        {data.comparison.slug === "dfs-vs-oak-furnitureland" ? <UkSofaPurchaseComparison /> : null}
         {pilotSamples ? (
           <section aria-labelledby="sofa-review-snapshot" className="border-b border-line pb-6">
             <h2 id="sofa-review-snapshot" className="text-2xl font-bold text-ink">DFS vs Sofology: which has better customer reviews for sofas?</h2>

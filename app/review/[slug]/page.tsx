@@ -138,11 +138,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const approvedStats = await getApprovedReviewStatsForCompany(company.id);
   const approvedReviewCount = approvedStats.count || company.review_count;
   const approvedAverageRating = approvedStats.count ? approvedStats.averageRating : company.average_rating;
-  const title = `${company.name} Reviews | Customer Ratings, Delivery & Complaints`;
+  const title = company.slug === "kave-home"
+    ? "Kave Home Reviews: Ratings & Customer Feedback"
+    : `${company.name} Reviews | Customer Ratings, Delivery & Complaints`;
   const hasReviews = approvedReviewCount > 0 && approvedAverageRating > 0;
-  const description = hasReviews
-    ? `Read ${approvedReviewCount} approved ${company.name} reviews with an average rating of ${approvedAverageRating.toFixed(1)}/5. Compare delivery, product quality, customer service and complaints.`
-    : `Read and write independent ${company.name} reviews. Compare furniture delivery, product quality, customer service and complaints.`;
+  const description = company.slug === "kave-home"
+    ? "Read published Kave Home customer reviews and see how many contributed to the overall rating. Check the size and limits of the review sample."
+    : hasReviews
+      ? `Read ${approvedReviewCount} approved ${company.name} reviews with an average rating of ${approvedAverageRating.toFixed(1)}/5. Compare delivery, product quality, customer service and complaints.`
+      : `Read and write independent ${company.name} reviews. Compare furniture delivery, product quality, customer service and complaints.`;
   const canonical = `${baseUrl}/review/${company.slug}`;
   const image = company.logo_url ?? company.cover_image_url ?? company.og_image_url ?? "/logo.png";
   const shouldIndex = shouldIndexBrandPage(company, approvedReviewCount);
@@ -216,6 +220,10 @@ export default async function CompanyReviewPage({ params }: Props) {
   const pilotSample = pilot ? getPilotEvidenceReviews(reviews) : [];
   const pilotMatches = pilot ? getReviewsMentioningTopic(pilotSample, pilot.topic) : [];
   const visiblePilotExamples = pilot ? reviews.slice(0, 10).filter((review) => pilotMatches.includes(review)).slice(0, 2) : [];
+  const kaveEvidenceCount = company.slug === "kave-home" ? getPilotEvidenceReviews(reviews).length : 0;
+  const rejuvenationExample = company.slug === "rejuvenation"
+    ? getPilotEvidenceReviews(reviews.filter((review) => review.id === "31cafe73-0cf6-416f-929b-f93bf0969eb9"))[0]
+    : undefined;
   const faqs = buildFaq(company.name, reviews, totalApprovedReviewCount);
   const canonical = `${baseUrl}/review/${company.slug}`;
   const writeReviewUrl = `${baseUrl}/review/${company.slug}/write`;
@@ -321,6 +329,36 @@ export default async function CompanyReviewPage({ params }: Props) {
       <div className="mx-auto grid max-w-[1280px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
         <main className="grid gap-8">
           {company.slug === "daals" ? <DaalsReviewEvidence reviews={reviews} /> : null}
+          {company.slug === "rejuvenation" ? (
+            <section aria-labelledby="rejuvenation-quality-evidence" className="border-b border-line pb-6">
+              <h2 id="rejuvenation-quality-evidence" className="text-2xl font-bold text-ink">What do Rejuvenation reviews tell us about build quality?</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                There is not enough distinct, furniture-specific feedback here to judge how Rejuvenation sofas or other furniture hold up over time. Comments about lighting and cabinet hardware do not establish furniture durability.
+              </p>
+              {rejuvenationExample ? (
+                <>
+                  <p className="mt-2 text-sm leading-6 text-muted">One published review describes individually wrapped handles and the appearance of a glass shade. It does not report how furniture held up in use.</p>
+                  <details className="mt-2 text-sm leading-6 text-muted">
+                    <summary className="cursor-pointer font-semibold text-trust-dark">Read the lighting and hardware review ({formatReviewDate(rejuvenationExample.created_at)})</summary>
+                    <p className="mt-2 whitespace-pre-line break-words">{rejuvenationExample.content}</p>
+                  </details>
+                </>
+              ) : null}
+              <p className="mt-3 text-sm leading-6 text-muted">
+                For a piece you are considering, check the frame and cushion specifications. The{" "}
+                <a href="https://www.rejuvenation.com/products/vailer-sofa/" className="font-semibold text-trust-dark underline underline-offset-4">Vailer sofa product specifications</a>{" "}
+                are an example of manufacturer information, not an independent durability test.
+              </p>
+            </section>
+          ) : null}
+          {company.slug === "kave-home" ? (
+            <section aria-labelledby="kave-review-coverage" className="border-b border-line pb-6">
+              <h2 id="kave-review-coverage" className="text-xl font-bold text-ink">Kave Home review coverage</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                The overall rating uses {pluralize(totalApprovedReviewCount, "published review")}. The narrower sample available for topic analysis contains {pluralize(kaveEvidenceCount, "review")} marked Verified with no known import marker. This is a separate count, not a second rating or a basis for conclusions about quality, delivery or service.
+              </p>
+            </section>
+          ) : null}
           {pilot ? (
             <section aria-labelledby="customer-review-snapshot" className="border-b border-line pb-6">
               <h2 id="customer-review-snapshot" className="text-2xl font-bold text-ink">{pilot.question}</h2>
