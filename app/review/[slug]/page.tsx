@@ -6,6 +6,7 @@ import { BrandCard } from "@/components/BrandCard";
 import { BrandReviewGuide } from "@/components/BrandReviewGuide";
 import { BrandShareActions } from "@/components/BrandShareActions";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { DaalsReviewEvidence } from "@/components/DaalsReviewEvidence";
 import { JsonLd } from "@/components/JsonLd";
 import { Rating } from "@/components/Rating";
 import { ReviewIntelligence } from "@/components/ReviewIntelligence";
@@ -319,6 +320,7 @@ export default async function CompanyReviewPage({ params }: Props) {
 
       <div className="mx-auto grid max-w-[1280px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
         <main className="grid gap-8">
+          {company.slug === "daals" ? <DaalsReviewEvidence reviews={reviews} /> : null}
           {pilot ? (
             <section aria-labelledby="customer-review-snapshot" className="border-b border-line pb-6">
               <h2 id="customer-review-snapshot" className="text-2xl font-bold text-ink">{pilot.question}</h2>

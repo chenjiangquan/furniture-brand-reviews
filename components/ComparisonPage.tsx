@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, MessageCircleMore, ShieldCheck } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { ComparisonReviewGuide } from "@/components/ComparisonReviewGuide";
+import { GermanyFurnitureComparison } from "@/components/GermanyFurnitureComparison";
 import { JsonLd } from "@/components/JsonLd";
 import { LatestReviewCard } from "@/components/LatestReviewCard";
 import { RatingStars } from "@/components/RatingStars";
@@ -196,6 +197,7 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
       </section>
 
       <main className="mx-auto grid max-w-[1280px] gap-10 px-4 py-12 sm:px-6 lg:px-8">
+        {data.comparison.slug === "xxxlutz-vs-ikea" ? <GermanyFurnitureComparison /> : null}
         {pilotSamples ? (
           <section aria-labelledby="sofa-review-snapshot" className="border-b border-line pb-6">
             <h2 id="sofa-review-snapshot" className="text-2xl font-bold text-ink">DFS vs Sofology: which has better customer reviews for sofas?</h2>

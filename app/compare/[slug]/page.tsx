@@ -22,6 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const brandA = data.brandA.company.name;
   const brandB = data.brandB.company.name;
+  if (data.comparison.slug === "xxxlutz-vs-ikea") {
+    return createSeoMetadata({
+      title: "XXXLutz vs IKEA Germany | Delivery, Returns & Reviews",
+      description: "Compare delivery, returns, assembly and sofa ranges using XXXLutz and IKEA Germany sources. See customer ratings separately.",
+      path: "/compare/xxxlutz-vs-ikea",
+      absoluteTitle: true,
+      noindex: !data.shouldIndex
+    });
+  }
   const title = `${brandA} vs ${brandB} Reviews | Ratings, Delivery & Complaints Compared`;
   const description =
     data.brandA.intelligence.approvedReviewCount > 0 && data.brandB.intelligence.approvedReviewCount > 0
