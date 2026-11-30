@@ -211,7 +211,7 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm leading-6 text-muted">Both samples use the same criteria: published reviews marked Verified without a known import marker. The full brand ratings below use the comparison's existing review data.</p>
+            <p className="mt-3 text-sm leading-6 text-muted">Both samples use the same criteria: published reviews marked Verified without a known import marker. The full brand ratings below use the existing review data for this comparison.</p>
           </section>
         ) : null}
 
