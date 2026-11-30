@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { LatestReviewCard } from "@/components/LatestReviewCard";
 import { RatingStars } from "@/components/RatingStars";
 import { SeoLongFormSections } from "@/components/SeoLongFormSections";
+import { sofaDeliveryResearchPath, sofaDeliveryResearchTitle } from "@/lib/sofa-delivery-research";
 import { getPublishedBlogs } from "@/lib/blogs";
 import { getCategoryComparisons, getRelatedBlogs, getRelatedRankingPages } from "@/lib/internal-links";
 import { buildBreadcrumbSchema, buildCollectionPageSchema, buildFaqSchema, buildGraph, buildItemListSchema } from "@/lib/jsonLd";
@@ -91,6 +92,9 @@ export async function CategorySeoPage({ config, sort = "highest-rated" }: { conf
         </section>
 
         <SeoLongFormSections sections={longFormSections} />
+        {config.slug === "sofa-brands" ? (
+          <Link href={sofaDeliveryResearchPath} className="font-semibold text-trust-dark underline underline-offset-4">{sofaDeliveryResearchTitle}</Link>
+        ) : null}
 
         <section className="rounded-2xl border border-line bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-end justify-between gap-4">

@@ -6,13 +6,12 @@ export const dynamic = "force-dynamic";
 export const revalidate = 3600;
 
 export async function GET() {
-  const lastmod = new Date().toISOString();
   const xml = renderSitemapIndex([
-    { loc: `${siteUrl}/sitemap-pages.xml`, lastmod },
-    { loc: `${siteUrl}/sitemap-brands.xml`, lastmod },
-    { loc: `${siteUrl}/sitemap-categories.xml`, lastmod },
-    { loc: `${siteUrl}/sitemap-compare.xml`, lastmod },
-    { loc: `${siteUrl}/sitemap-blog.xml`, lastmod }
+    { loc: `${siteUrl}/sitemap-pages.xml` },
+    { loc: `${siteUrl}/sitemap-brands.xml` },
+    { loc: `${siteUrl}/sitemap-categories.xml` },
+    { loc: `${siteUrl}/sitemap-compare.xml` },
+    { loc: `${siteUrl}/sitemap-blog.xml` }
   ]);
 
   return new NextResponse(xml, {

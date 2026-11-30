@@ -40,7 +40,6 @@ export async function RankingSeoPage({ config }: { config: RankingConfig }) {
     .slice(0, 5);
   const longFormSections = getRankingLongFormContent(config.slug);
   const pageUrl = absoluteUrl(`/${config.slug}`);
-  const now = new Date();
   const itemListSchema = buildItemListSchema(
     rankedCompanies.map((company, index) => ({
       position: index + 1,
@@ -75,7 +74,6 @@ export async function RankingSeoPage({ config }: { config: RankingConfig }) {
           </nav>
           <h1 className="mt-5 max-w-4xl text-4xl font-bold tracking-tight text-ink sm:text-5xl">{config.h1}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-muted">{config.intro}</p>
-          <p className="mt-4 text-sm font-semibold text-muted">Last updated: {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(now)}</p>
         </div>
       </section>
 

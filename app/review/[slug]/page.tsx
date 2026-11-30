@@ -25,6 +25,7 @@ import { buildReviewIntelligence, getPilotEvidenceReviews, getReviewsForIntellig
 import { formatReviewDate } from "@/lib/format";
 import { createNoIndexMetadata, siteUrl } from "@/lib/seo";
 import { getAwinAffiliateLink } from "@/lib/awin";
+import { sofaDeliveryResearchPath, sofaDeliveryResearchTitle, sofaDeliverySample } from "@/lib/sofa-delivery-research";
 import type { ReviewWithReply } from "@/lib/types";
 
 type Props = { params: { slug: string } };
@@ -363,6 +364,9 @@ export default async function CompanyReviewPage({ params }: Props) {
           />
 
           <ReviewIntelligence companyName={company.name} intelligence={intelligence} />
+          {sofaDeliverySample.some((brand) => brand.slug === company.slug) ? (
+            <Link href={sofaDeliveryResearchPath} className="font-semibold text-trust-dark underline underline-offset-4">{sofaDeliveryResearchTitle}</Link>
+          ) : null}
 
           <section className="grid gap-5 rounded-xl border border-purple-100 bg-white p-6 shadow-sm">
             <div>

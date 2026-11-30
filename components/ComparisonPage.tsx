@@ -10,6 +10,7 @@ import { buildBreadcrumbSchema, buildFaqSchema, buildGraph, buildItemListSchema 
 import { getRelatedBlogs, getRelatedCategories, getRelatedRankingPages } from "@/lib/internal-links";
 import { buildReviewIntelligence, getPilotEvidenceReviews } from "@/lib/review-intelligence";
 import { absoluteUrl } from "@/lib/seo";
+import { sofaDeliveryComparisonSlug, sofaDeliveryResearchPath, sofaDeliveryResearchTitle } from "@/lib/sofa-delivery-research";
 import type { ComparisonBrandData, ComparisonPageData } from "@/lib/comparison-data";
 
 function formatPercent(value: number) {
@@ -228,6 +229,9 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
         </section>
 
         <ComparisonReviewGuide brandA={brandA} brandB={brandB} />
+        {data.comparison.slug === sofaDeliveryComparisonSlug ? (
+          <Link href={sofaDeliveryResearchPath} className="font-semibold text-trust-dark underline underline-offset-4">{sofaDeliveryResearchTitle}</Link>
+        ) : null}
 
         <section className="rounded-2xl border border-line bg-white p-6 shadow-sm">
           <h2 className="text-2xl font-bold text-ink">Summary comparison table</h2>
