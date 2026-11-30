@@ -24,7 +24,7 @@ import { shouldIndexBrandPage } from "@/lib/indexing-rules";
 import { buildReviewIntelligence, getReviewsForIntelligence } from "@/lib/review-intelligence";
 import { formatReviewDate } from "@/lib/format";
 import { createNoIndexMetadata, siteUrl } from "@/lib/seo";
-import { getAwinAffiliateUrl } from "@/lib/awin";
+import { getAwinAffiliateLink } from "@/lib/awin";
 import type { ReviewWithReply } from "@/lib/types";
 
 type Props = { params: { slug: string } };
@@ -165,9 +165,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CompanyReviewPage({ params }: Props) {
   const company = await getCompanyBySlug(params.slug);
   if (!company) notFound();
-  const affiliateWebsiteUrl = company.website ? getAwinAffiliateUrl(company.website) : null;
-  const websiteUrl = affiliateWebsiteUrl ?? company.website;
-  const websiteRel = affiliateWebsiteUrl ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer";
+  const affiliateLink = company.website ? getAwinAffiliateLink(company.website, company.slug) : null;
+  const websiteUrl = affiliateLink?.url ?? company.website;
+  const websiteRel = affiliateLink ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer";
 
   const reviews = await getApprovedReviewsForCompany(company.id);
   const approvedReviewStats = await getApprovedReviewStatsForCompany(company.id);
@@ -278,7 +278,7 @@ export default async function CompanyReviewPage({ params }: Props) {
                       className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-semibold text-muted hover:text-trust-dark md:justify-start"
                     >
                       <Globe2 size={16} />
-                      {company.website.replace(/^https?:\/\//, "")}
+                      {(affiliateLink?.destination ?? company.website).replace(/^https?:\/\//, "")}
                     </a>
                   )}
                 </div>
