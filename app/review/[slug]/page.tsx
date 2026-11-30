@@ -220,7 +220,6 @@ export default async function CompanyReviewPage({ params }: Props) {
   const pilotSample = pilot ? getPilotEvidenceReviews(reviews) : [];
   const pilotMatches = pilot ? getReviewsMentioningTopic(pilotSample, pilot.topic) : [];
   const visiblePilotExamples = pilot ? reviews.slice(0, 10).filter((review) => pilotMatches.includes(review)).slice(0, 2) : [];
-  const kaveEvidenceCount = company.slug === "kave-home" ? getPilotEvidenceReviews(reviews).length : 0;
   const rejuvenationExample = company.slug === "rejuvenation"
     ? getPilotEvidenceReviews(reviews.filter((review) => review.id === "31cafe73-0cf6-416f-929b-f93bf0969eb9"))[0]
     : undefined;
@@ -348,14 +347,6 @@ export default async function CompanyReviewPage({ params }: Props) {
                 For a piece you are considering, check the frame and cushion specifications. The{" "}
                 <a href="https://www.rejuvenation.com/products/vailer-sofa/" className="font-semibold text-trust-dark underline underline-offset-4">Vailer sofa product specifications</a>{" "}
                 are an example of manufacturer information, not an independent durability test.
-              </p>
-            </section>
-          ) : null}
-          {company.slug === "kave-home" ? (
-            <section aria-labelledby="kave-review-coverage" className="border-b border-line pb-6">
-              <h2 id="kave-review-coverage" className="text-xl font-bold text-ink">Kave Home review coverage</h2>
-              <p className="mt-2 text-sm leading-6 text-muted">
-                The overall rating uses {pluralize(totalApprovedReviewCount, "published review")}. The narrower sample available for topic analysis contains {pluralize(kaveEvidenceCount, "review")} marked Verified with no known import marker. This is a separate count, not a second rating or a basis for conclusions about quality, delivery or service.
               </p>
             </section>
           ) : null}
