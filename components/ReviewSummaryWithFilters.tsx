@@ -22,7 +22,8 @@ export function ReviewSummaryWithFilters({
   loadedReviewCount,
   breakdown,
   brandSlug,
-  writeReviewHref
+  writeReviewHref,
+  reviewsSectionId
 }: {
   companyName: string;
   averageRating: number;
@@ -32,6 +33,7 @@ export function ReviewSummaryWithFilters({
   breakdown: RatingBreakdownItem[];
   brandSlug: string;
   writeReviewHref: string;
+  reviewsSectionId?: string;
 }) {
   const [ratingFilter, setRatingFilter] = useState<RatingFilter>([]);
   const customerPhotos = reviews.flatMap((review) => review.review_image_urls ?? []).slice(0, 12);
@@ -111,7 +113,7 @@ export function ReviewSummaryWithFilters({
         </section>
       )}
 
-      <section>
+      <section id={reviewsSectionId} className={reviewsSectionId ? "scroll-mt-24" : undefined}>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold text-ink">{companyName} reviews</h2>

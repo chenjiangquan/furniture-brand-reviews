@@ -8,6 +8,7 @@ import { RatingStars } from "@/components/RatingStars";
 import { getPublishedBlogs, shouldIndexBlog } from "@/lib/blogs";
 import { buildBreadcrumbSchema, buildFaqSchema, buildGraph, buildItemListSchema } from "@/lib/jsonLd";
 import { getRelatedBlogs, getRelatedCategories, getRelatedRankingPages } from "@/lib/internal-links";
+import { buildReviewIntelligence, getPilotEvidenceReviews } from "@/lib/review-intelligence";
 import { absoluteUrl } from "@/lib/seo";
 import type { ComparisonBrandData, ComparisonPageData } from "@/lib/comparison-data";
 
@@ -93,6 +94,9 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
   const pagePath = `/compare/${data.comparison.slug}`;
   const pageUrl = absoluteUrl(pagePath);
   const hasEnoughData = data.shouldIndex;
+  const pilotSamples = data.comparison.slug === "dfs-vs-sofology"
+    ? [brandA, brandB].map(({ company, reviews }) => ({ company, sample: buildReviewIntelligence(getPilotEvidenceReviews(reviews)) }))
+    : null;
   const relatedCategories = [
     ...getRelatedCategories(brandA.company, 3),
     ...getRelatedCategories(brandB.company, 3)
@@ -191,6 +195,26 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
       </section>
 
       <main className="mx-auto grid max-w-[1280px] gap-10 px-4 py-12 sm:px-6 lg:px-8">
+        {pilotSamples ? (
+          <section aria-labelledby="sofa-review-snapshot" className="border-b border-line pb-6">
+            <h2 id="sofa-review-snapshot" className="text-2xl font-bold text-ink">DFS vs Sofology: which has better customer reviews for sofas?</h2>
+            <p className="mt-3 max-w-4xl text-sm leading-6 text-muted">
+              This comparison does not establish an overall winner for sofa quality. Brand ratings include multiple aspects of the shopping experience, and a mention of quality or delivery is not a positive score for that topic.
+            </p>
+            <ul className="mt-3 space-y-2 text-sm leading-6 text-muted">
+              {pilotSamples.map(({ company, sample }) => (
+                <li key={company.slug}>
+                  <Link className="font-bold text-trust-dark underline underline-offset-4" href={`/review/${company.slug}`}>{company.name} reviews</Link>
+                  {sample.analysisReviewCount > 0
+                    ? `: In a sample of ${sample.analysisReviewCount}, ${sample.qualityMentionCount} mention product quality, ${sample.deliveryMentionCount} mention delivery, and ${sample.customerServiceMentionCount} mention customer service.`
+                    : ": No eligible reviews in this sample."}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm leading-6 text-muted">Both samples use the same criteria: published reviews marked Verified without a known import marker. The full brand ratings below use the comparison's existing review data.</p>
+          </section>
+        ) : null}
+
         {!hasEnoughData ? (
           <section className="rounded-2xl border border-line bg-white p-6 shadow-sm">
             <p className="text-lg font-bold text-ink">There are not enough approved reviews yet to draw a clear comparison.</p>

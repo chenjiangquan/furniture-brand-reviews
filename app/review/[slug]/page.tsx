@@ -21,7 +21,7 @@ import {
 } from "@/lib/jsonLd";
 import { getRelatedBlogs, getRelatedBrands, getRelatedCategories, getRelatedComparisons, getRelatedRankingPages } from "@/lib/internal-links";
 import { shouldIndexBrandPage } from "@/lib/indexing-rules";
-import { buildReviewIntelligence, getReviewsForIntelligence } from "@/lib/review-intelligence";
+import { buildReviewIntelligence, getPilotEvidenceReviews, getReviewsForIntelligence, getReviewsMentioningTopic } from "@/lib/review-intelligence";
 import { formatReviewDate } from "@/lib/format";
 import { createNoIndexMetadata, siteUrl } from "@/lib/seo";
 import { getAwinAffiliateLink } from "@/lib/awin";
@@ -30,6 +30,11 @@ import type { ReviewWithReply } from "@/lib/types";
 type Props = { params: { slug: string } };
 
 const baseUrl = siteUrl;
+
+const pilotQuestions = new Map([
+  ["urban-outfitters-home", { question: "What do customers say about Urban Outfitters Home furniture quality?", topic: "Product quality" }],
+  ["ethan-allen", { question: "Is Ethan Allen furniture worth the money?", topic: "Value for money" }]
+]);
 
 const deliveryKeywords = ["delivery", "delivered", "shipping", "courier", "dispatch", "arrived", "late", "delay"];
 const complaintKeywords = ["complaint", "problem", "issue", "damaged", "refund", "return", "late", "delay", "poor", "broken", "fault"];
@@ -205,6 +210,10 @@ export default async function CompanyReviewPage({ params }: Props) {
     hasEnoughForSummaries: totalApprovedReviewCount >= 10
   };
   const customerThemes = getCustomerThemes(reviews);
+  const pilot = pilotQuestions.get(params.slug);
+  const pilotSample = pilot ? getPilotEvidenceReviews(reviews) : [];
+  const pilotMatches = pilot ? getReviewsMentioningTopic(pilotSample, pilot.topic) : [];
+  const visiblePilotExamples = pilot ? reviews.slice(0, 10).filter((review) => pilotMatches.includes(review)).slice(0, 2) : [];
   const faqs = buildFaq(company.name, reviews, totalApprovedReviewCount);
   const canonical = `${baseUrl}/review/${company.slug}`;
   const writeReviewUrl = `${baseUrl}/review/${company.slug}/write`;
@@ -309,6 +318,38 @@ export default async function CompanyReviewPage({ params }: Props) {
 
       <div className="mx-auto grid max-w-[1280px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
         <main className="grid gap-8">
+          {pilot ? (
+            <section aria-labelledby="customer-review-snapshot" className="border-b border-line pb-6">
+              <h2 id="customer-review-snapshot" className="text-2xl font-bold text-ink">{pilot.question}</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                {totalApprovedReviewCount > 0
+                  ? `${company.name} averages ${averageApprovedRating.toFixed(1)}/5 across ${pluralize(totalApprovedReviewCount, "published review")} on Furniture Brand Reviews. This is the overall brand rating, not a separate score for ${pilot.topic.toLowerCase()}.`
+                  : `Furniture Brand Reviews does not yet have a published rating for ${company.name}.`}
+              </p>
+              {pilotSample.length > 0 ? (
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {pilotMatches.length} of {pluralize(pilotSample.length, "review")} in the text sample mention {pilot.topic.toLowerCase()}. The sample uses reviews marked Verified without a known import marker, dated {formatReviewDate(pilotSample[pilotSample.length - 1].created_at)} to {formatReviewDate(pilotSample[0].created_at)}. A mention can be positive or negative and does not establish how an individual item will perform.
+                </p>
+              ) : (
+                <p className="mt-2 text-sm leading-6 text-muted">There are not enough eligible reviews for a separate summary of {pilot.topic.toLowerCase()}.</p>
+              )}
+              {visiblePilotExamples.length > 0 ? (
+                <ul className="mt-3 space-y-1 text-sm">
+                  {visiblePilotExamples.map((review) => (
+                    <li key={review.id}>
+                      <a className="font-semibold text-trust-dark underline underline-offset-4" href={`#review-${review.id}`}>{review.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {totalApprovedReviewCount > 0 ? (
+                <a className="mt-3 inline-block text-sm font-semibold text-trust-dark underline underline-offset-4" href="#published-reviews">
+                  Read published {company.name} reviews
+                </a>
+              ) : null}
+            </section>
+          ) : null}
+
           <ReviewSummaryWithFilters
             companyName={company.name}
             averageRating={averageApprovedRating}
@@ -318,6 +359,7 @@ export default async function CompanyReviewPage({ params }: Props) {
             breakdown={breakdown}
             brandSlug={company.slug}
             writeReviewHref={`/review/${company.slug}/write`}
+            reviewsSectionId={pilot ? "published-reviews" : undefined}
           />
 
           <ReviewIntelligence companyName={company.name} intelligence={intelligence} />

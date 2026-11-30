@@ -158,6 +158,19 @@ export function getReviewsForIntelligence(reviews: ReviewWithReply[]) {
   return reviews.filter((review) => review.status === "approved" && !isLikelyTestReview(review));
 }
 
+export function getPilotEvidenceReviews(reviews: ReviewWithReply[]) {
+  return getReviewsForIntelligence(reviews).filter((review) =>
+    review.is_verified &&
+    !/^import\+.*@furniturebrandreviews\.com$/i.test(review.reviewer_email ?? "") &&
+    !/^ai\/draft\//i.test(review.order_number?.trim() ?? "")
+  );
+}
+
+export function getReviewsMentioningTopic(reviews: ReviewWithReply[], label: string) {
+  const topic = reviewTopicDefinitions.find((definition) => definition.label === label);
+  return topic ? reviews.filter((review) => reviewMentionsAny(review, topic.keywords)) : [];
+}
+
 export function buildReviewIntelligence(reviews: ReviewWithReply[]): ReviewIntelligence {
   const approvedReviews = getReviewsForIntelligence(reviews);
   const approvedReviewCount = approvedReviews.length;
