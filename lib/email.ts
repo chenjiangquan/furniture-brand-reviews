@@ -18,6 +18,16 @@ type ReviewApprovedEmailInput = ReviewSubmittedEmailInput & {
   brandSlug: string;
 };
 
+type BusinessReviewPublishedEmailInput = {
+  to: string;
+  contactName: string;
+  brandName: string;
+  rating: number;
+  title: string;
+  reviewUrl: string;
+  reviewId: string;
+};
+
 type AdminReviewNotificationInput = {
   brandName: string;
   rating: number;
@@ -281,6 +291,53 @@ Independent furniture brand reviews worldwide.`;
     subject: "Your review has been published",
     text,
     html
+  });
+}
+
+export async function sendBusinessReviewPublishedEmail({
+  to,
+  contactName,
+  brandName,
+  rating,
+  title,
+  reviewUrl,
+  reviewId
+}: BusinessReviewPublishedEmailInput) {
+  const displayContactName = safeValue(contactName, "there");
+  const displayBrandName = safeValue(brandName, "your business");
+  const displayTitle = safeValue(title, "Customer review");
+  const safeContactName = escapeHtml(displayContactName);
+  const safeBrandName = escapeHtml(displayBrandName);
+  const safeTitle = escapeHtml(displayTitle);
+  const safeReviewUrl = escapeHtml(reviewUrl);
+  const text = `Hi ${displayContactName},
+
+A new customer review for ${displayBrandName} has been approved and published.
+
+Rating: ${rating}/5
+Title: ${displayTitle}
+
+View the published review:
+${reviewUrl}
+
+Furniture Brand Reviews`;
+  const html = renderEmailLayout(`<h1 style="margin:0 0 18px 0;font-size:28px;line-height:1.2;color:#111827;font-weight:800;">A new review is live</h1>
+<p style="margin:0 0 14px 0;font-size:16px;line-height:1.7;color:#374151;">Hi ${safeContactName},</p>
+<p style="margin:0 0 18px 0;font-size:16px;line-height:1.7;color:#374151;">A new customer review for <strong style="color:#111827;">${safeBrandName}</strong> has been approved and published.</p>
+<div style="margin:20px 0;padding:16px 18px;border-radius:10px;background:#f7f3fb;border:1px solid #eadff2;color:#374151;font-size:15px;line-height:1.7;">
+  <strong>Rating:</strong> ${rating}/5<br />
+  <strong>Title:</strong> ${safeTitle}
+</div>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 22px 0;">
+  <tr><td bgcolor="#8b4aa3" style="border-radius:999px;"><a href="${safeReviewUrl}" style="display:inline-block;padding:13px 22px;border-radius:999px;background:#8b4aa3;color:#ffffff;font-size:15px;line-height:1;font-weight:700;text-decoration:none;">View review</a></td></tr>
+</table>`);
+
+  return sendEmail({
+    to,
+    subject: `A new review for ${displayBrandName} has been published`,
+    text,
+    html,
+    idempotencyKey: `business-review-published-${reviewId}-${to.toLowerCase()}`
   });
 }
 

@@ -13,6 +13,7 @@ import {
   sendBusinessLoginLinkEmail,
   sendBusinessPasswordResetEmail,
   sendBusinessReviewInvitationEmail,
+  sendBusinessReviewPublishedEmail,
   sendBusinessSupportRequestEmail,
   sendAdminNewReviewNotificationEmail,
   sendReviewApprovedEmail,
@@ -1137,6 +1138,40 @@ export async function moderateReview(formData: FormData) {
       });
       if (emailSent) {
         await markReviewEmailSent(reviewId, "approved_email_sent_at");
+      }
+
+      if (approvedCompanyId) {
+        const { data: approvedClaims, error: claimsError } = await supabase
+          .from("business_claims")
+          .select("contact_name, contact_email")
+          .eq("company_id", approvedCompanyId)
+          .eq("status", "approved");
+
+        if (claimsError) {
+          console.warn("Could not load claimed business contacts for review notification.", formatSupabaseError(claimsError));
+        } else {
+          const contacts = new Map<string, { contactName: string; email: string }>();
+          for (const claim of approvedClaims ?? []) {
+            const email = String(claim.contact_email ?? "").trim();
+            if (!email) continue;
+            const key = email.toLowerCase();
+            if (!contacts.has(key)) {
+              contacts.set(key, { contactName: String(claim.contact_name ?? ""), email });
+            }
+          }
+
+          await Promise.all(Array.from(contacts.values()).map((contact) =>
+            sendBusinessReviewPublishedEmail({
+              to: contact.email,
+              contactName: contact.contactName,
+              brandName,
+              rating: review.rating,
+              title: review.title,
+              reviewUrl: `${siteUrl}/review/${encodeURIComponent(brandSlug)}`,
+              reviewId
+            })
+          ));
+        }
       }
     }
   }
