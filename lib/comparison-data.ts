@@ -1,6 +1,7 @@
 import { getApprovedReviewsForCompany, getCompanies, getCompanyBySlug } from "@/lib/data";
 import { buildReviewIntelligence, getReviewsForIntelligence, type ReviewIntelligence } from "@/lib/review-intelligence";
 import type { FeaturedComparison } from "@/lib/comparison-config";
+import { shouldIndexComparisonPage } from "@/lib/indexing-rules";
 import type { Company, ReviewWithReply } from "@/lib/types";
 
 export type ComparisonBrandData = {
@@ -19,7 +20,7 @@ export type ComparisonPageData = {
 };
 
 export function isComparisonIndexable(brandA: ComparisonBrandData, brandB: ComparisonBrandData) {
-  return brandA.intelligence.approvedReviewCount >= 3 || brandB.intelligence.approvedReviewCount >= 3;
+  return shouldIndexComparisonPage(brandA.intelligence.approvedReviewCount, brandB.intelligence.approvedReviewCount);
 }
 
 function getLatestComparisonReviews(reviewsA: ReviewWithReply[], reviewsB: ReviewWithReply[]) {

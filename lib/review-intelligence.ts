@@ -113,7 +113,7 @@ function normalizeText(value: string | null | undefined) {
   return (value ?? "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-function getReviewText(review: ReviewWithReply) {
+function getReviewText(review: Pick<ReviewWithReply, "title" | "content">) {
   return normalizeText(`${review.title ?? ""} ${review.content ?? ""}`);
 }
 
@@ -143,7 +143,7 @@ function countMentions(reviews: ReviewWithReply[], keywords: string[]) {
   return reviews.filter((review) => reviewMentionsAny(review, keywords)).length;
 }
 
-function isLikelyTestReview(review: ReviewWithReply) {
+function isLikelyTestReview(review: Pick<ReviewWithReply, "title" | "content" | "reviewer_name">) {
   const text = getReviewText(review);
   const reviewerName = normalizeText(review.reviewer_name);
 
@@ -154,7 +154,7 @@ function isLikelyTestReview(review: ReviewWithReply) {
   );
 }
 
-export function getReviewsForIntelligence(reviews: ReviewWithReply[]) {
+export function getReviewsForIntelligence<T extends Pick<ReviewWithReply, "status" | "title" | "content" | "reviewer_name">>(reviews: T[]) {
   return reviews.filter((review) => review.status === "approved" && !isLikelyTestReview(review));
 }
 

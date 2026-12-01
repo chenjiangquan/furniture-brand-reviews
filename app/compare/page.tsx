@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { discoverableComparisons } from "@/lib/comparison-config";
-import { getIndexableFeaturedComparisonLinks } from "@/lib/internal-links";
+import { getIndexableComparisonSummaries } from "@/lib/comparison-discovery";
 import { createSeoMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createSeoMetadata({
@@ -13,7 +13,7 @@ export const metadata: Metadata = createSeoMetadata({
 });
 
 export default async function CompareIndexPage() {
-  const comparisons = await getIndexableFeaturedComparisonLinks(30, discoverableComparisons);
+  const comparisons = await getIndexableComparisonSummaries(discoverableComparisons);
 
   return (
     <main className="bg-wash">
@@ -30,8 +30,8 @@ export default async function CompareIndexPage() {
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {comparisons.map((comparison) => (
             <Link
-              key={comparison.href}
-              href={comparison.href}
+              key={comparison.slug}
+              href={`/compare/${comparison.slug}`}
               className="group rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-trust/40 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-4">

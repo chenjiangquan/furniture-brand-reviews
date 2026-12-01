@@ -57,6 +57,10 @@ export const editorialComparisons = editorialComparisonSlugs
   .map(getComparisonConfig)
   .filter((comparison): comparison is FeaturedComparison => comparison !== null);
 
+export function getEditorialComparisonRedirect(slug: string) {
+  return editorialComparisons.find(({ brandASlug, brandBSlug }) => slug === `${brandBSlug}-vs-${brandASlug}`)?.slug;
+}
+
 export const discoverableComparisons = [
   ...featuredComparisons,
   ...editorialComparisons.filter((comparison) => !featuredComparisons.some(({ slug }) => slug === comparison.slug))

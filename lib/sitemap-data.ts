@@ -1,5 +1,5 @@
 import { discoverableComparisons } from "@/lib/comparison-config";
-import { getComparisonPageData, type ComparisonPageData } from "@/lib/comparison-data";
+import { getIndexableComparisonSummaries } from "@/lib/comparison-discovery";
 import { getCompanies } from "@/lib/data";
 import { shouldIndexPublishedBlog, shouldIndexBrandPage, shouldIndexCategoryPage, shouldIndexRankingPage } from "@/lib/indexing-rules";
 import { getSupabase } from "@/lib/supabase";
@@ -89,14 +89,12 @@ export async function getRankingSitemapEntries(): Promise<SitemapEntry[]> {
 }
 
 export async function getComparisonSitemapEntries(): Promise<SitemapEntry[]> {
-  const comparisonData = await Promise.all(discoverableComparisons.map((comparison) => getComparisonPageData(comparison)));
-  return comparisonData
-    .filter((comparison): comparison is ComparisonPageData => Boolean(comparison?.shouldIndex))
-    .map((comparison) => ({
-      url: absolute(`/compare/${comparison.comparison.slug}`),
-      changefreq: "weekly",
-      priority: "0.7"
-    }));
+  const comparisons = await getIndexableComparisonSummaries(discoverableComparisons);
+  return comparisons.map(({ slug }) => ({
+    url: absolute(`/compare/${slug}`),
+    changefreq: "weekly",
+    priority: "0.7"
+  }));
 }
 
 export async function getBlogSitemapEntries(): Promise<SitemapEntry[]> {

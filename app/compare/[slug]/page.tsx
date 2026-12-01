@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ComparisonPage } from "@/components/ComparisonPage";
-import { featuredComparisons, getComparisonConfig } from "@/lib/comparison-config";
+import { featuredComparisons, getComparisonConfig, getEditorialComparisonRedirect } from "@/lib/comparison-config";
 import { comparisonBuyingGuides } from "@/lib/comparison-buying-guides";
 import { getComparisonPageData } from "@/lib/comparison-data";
 import { createNoIndexMetadata, createSeoMetadata } from "@/lib/seo";
@@ -15,6 +15,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (getEditorialComparisonRedirect(params.slug)) return {};
   const comparison = getComparisonConfig(params.slug);
   if (!comparison) return createNoIndexMetadata("Comparison not found", "This furniture brand comparison could not be found.");
 
@@ -58,6 +59,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ComparePage({ params }: Props) {
+  const redirectSlug = getEditorialComparisonRedirect(params.slug);
+  if (redirectSlug) permanentRedirect(`/compare/${redirectSlug}`);
+
   const comparison = getComparisonConfig(params.slug);
   if (!comparison) notFound();
 
