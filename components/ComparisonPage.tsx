@@ -15,7 +15,7 @@ import { buildBreadcrumbSchema, buildFaqSchema, buildGraph, buildItemListSchema 
 import { getRelatedBlogs, getRelatedCategories, getRelatedRankingPages } from "@/lib/internal-links";
 import { buildReviewIntelligence, getPilotEvidenceReviews } from "@/lib/review-intelligence";
 import { absoluteUrl } from "@/lib/seo";
-import { sofaDeliveryComparisonSlug, sofaDeliveryResearchPath, sofaDeliveryResearchTitle } from "@/lib/sofa-delivery-research";
+import { sofaAftercareComparisonSlug, sofaDeliveryAuditPeriod, sofaDeliveryComparisonSlug, sofaDeliveryResearchPath, sofaDeliveryResearchTitle } from "@/lib/sofa-delivery-research";
 import type { ComparisonBrandData, ComparisonPageData } from "@/lib/comparison-data";
 
 function formatPercent(value: number) {
@@ -205,6 +205,15 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
         {data.comparison.slug === "dfs-vs-furniture-village" ? <GuestRoomSofaBedComparison /> : null}
         {data.comparison.slug === "dfs-vs-oak-furnitureland" ? <UkSofaPurchaseComparison /> : null}
         <ComparisonBuyingGuide slug={data.comparison.slug} />
+        {data.comparison.slug === sofaAftercareComparisonSlug ? (
+          <section aria-labelledby="sofa-aftercare-evidence" className="border-b border-line pb-6">
+            <h2 id="sofa-aftercare-evidence" className="text-2xl font-bold text-ink">What do customer reviews tell us about after-sales service?</h2>
+            <p className="mt-3 max-w-4xl text-sm leading-6 text-muted">
+              In our {sofaDeliveryAuditPeriod} sofa and sofa-bed audit, neither Sofology nor Furniture Village had a review that met the study criteria (0 for each brand). This is not a count of all their published reviews. We cannot compare repair outcomes, response times or complaint rates from this sample. The retailer policies above describe what each company publishes, not what happened on individual orders.
+            </p>
+            <Link href={`${sofaDeliveryResearchPath}#delivery-method`} className="mt-3 inline-block text-sm font-semibold text-trust-dark underline underline-offset-4">Read the sofa review selection method</Link>
+          </section>
+        ) : null}
         {pilotSamples ? (
           <section aria-labelledby="sofa-review-snapshot" className="border-b border-line pb-6">
             <h2 id="sofa-review-snapshot" className="text-2xl font-bold text-ink">DFS vs Sofology: which has better customer reviews for sofas?</h2>

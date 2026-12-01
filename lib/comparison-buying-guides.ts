@@ -6,6 +6,7 @@ type Guide = {
   checks: Array<[topic: string, firstBrand: string, secondBrand: string]>;
   sources: Array<[label: string, url: string]>;
   note?: string;
+  checkedOn?: [date: string, label: string];
 };
 
 const dfsTerms = "https://www.dfs.co.uk/help/terms-and-conditions";
@@ -40,17 +41,19 @@ export const comparisonBuyingGuides: Partial<Record<string, Guide>> = {
     sources: [["DFS fabric sofas", "https://www.dfs.co.uk/sofas/fabric-sofas"], ["DFS terms", dfsTerms], ["Sofology fabric corner sofas", "https://www.sofology.co.uk/corner-sofas/fabric"], ["Sofology delivery preparation", "https://help.sofology.co.uk/hc/en-us/articles/19237309948434-How-can-I-prepare-for-delivery"], ["Sofology support", "https://help.sofology.co.uk/hc/en-us/articles/19237629328146-How-do-I-get-help-with-my-sofa"]]
   },
   "sofology-vs-furniture-village": {
-    title: "Sofology vs Furniture Village: corner sofa delivery and damage",
+    title: "Sofology vs Furniture Village: sofa returns, repairs and complaints",
     market: "UK",
-    intro: "Before ordering a corner sofa, confirm the delivery access and what to do if the date changes, a section is missing or the upholstery arrives damaged.",
+    intro: "Both retailers have a route for reporting a damaged sofa. The practical differences are who to contact, how an eligible change-of-mind return is collected, and which structural guarantee applies to your order.",
+    checkedOn: ["2026-12-01", "1 December 2026"],
     brands: ["Sofology", "Furniture Village"],
     checks: [
-      ["Before delivery", "Confirm the postcode, access route and corner orientation. Keep the delivery confirmation so you can check what was booked.", "Check the delivery booking and access to the destination room. The delivery terms cover pre-booked appointments and access for bulky furniture."],
-      ["At the door", "Use the order-checking guidance. Check the configuration, upholstery and visible condition before the team leaves where practical.", "Check the corner orientation, surfaces and accessories on arrival. Furniture Village provides separate guidance for faults or damage found at delivery."],
-      ["Report a problem", "Use Sofology support with the order reference and clear photos. For a delay, ask for a revised confirmed delivery date.", "Use Furniture Village customer care and retain photos and paperwork. Verify the reporting and remedy process for your particular issue."]
+      ["Damage or a missing part", "Flag visible damage to the delivery team and contact Customer Care with the order reference and photos. Section 17 says you can reject faulty or damaged goods at delivery or discuss a repair if you keep them.", "Flag visible damage to the delivery team and contact Customer Care. Its guidance says you can reject faulty or damaged goods at delivery; if you keep a usable item, it can arrange a technician."],
+      ["Change-of-mind return", "For eligible distance orders, section 13 gives 14 calendar days starting the day after delivery to request a return. Collection is up to 15% per item, capped at \u00a3300 per order. Check whether your order qualifies, particularly if you saw the goods in store.", "For eligible online orders, section 3.1.7 calls for written notice within 14 days of receipt. You can arrange the return at your own cost, or request a collection quote; the terms state 25% per returned item for retailer collection. Confirm the quote for your goods and location."],
+      ["Warranty or repair", "Section 16 describes lifetime structural cover for specified ranges and purchase dates, and two years for listed manufacturing defects. Ask Customer Care whether your item and fault are covered before arranging an independent repair.", "The published 20-year guarantee covers structural elements on eligible sofas and excludes clearance. Report the fault to Customer Care, which may ask for photos or arrange an inspection. Structural cover is not the same as cover for wear or accidental damage."],
+      ["Escalate a complaint", "Start with Customer Care. If unresolved, section 26 lists the Regulatory & Financial Complaints Team and the Furniture & Home Improvement Ombudsman for further escalation.", "Start with Customer Care, then use the My Experience Team listed on its complaints page. The terms identify its membership of the furniture ombudsman; the separate finance complaint route goes via the credit provider."]
     ],
-    sources: [["Sofology delivery preparation", "https://help.sofology.co.uk/hc/en-us/articles/19237309948434-How-can-I-prepare-for-delivery"], ["Sofology delivery checks", "https://help.sofology.co.uk/hc/en-us/articles/19237069378706-Checking-your-order-after-delivery"], ["Furniture Village terms", villageTerms], ["Furniture Village customer care", "https://www.furniturevillage.co.uk/help-and-advice/customer-care.html"]],
-    note: "These are published procedures, not a comparison of average resolution times or fault rates."
+    sources: [["Sofology terms: returns, warranty, faults and complaints (sections 13, 16, 17 and 26)", "https://www.sofology.co.uk/terms-and-conditions"], ["Sofology Customer Care contact form", "https://help.sofology.co.uk/hc/en-us/requests/new"], ["Furniture Village terms: online returns and ombudsman (sections 3.1.7 and 18)", villageTerms], ["Furniture Village Customer Care: faults and complaints", "https://www.furniturevillage.co.uk/help-and-advice/customer-care.html"], ["Furniture Village returns and structural guarantee summary", "https://www.furniturevillage.co.uk/help-and-advice/returns-and-cancellations.html"]],
+    note: "The collection charges above describe eligible change-of-mind returns, not remedies for faulty goods. Before ordering, ask for the return cost and cover for your exact item in writing."
   },
   "jysk-vs-ikea": {
     title: "JYSK vs IKEA UK: a small-bedroom shopping list",

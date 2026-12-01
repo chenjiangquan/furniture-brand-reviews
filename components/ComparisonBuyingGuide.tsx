@@ -3,12 +3,13 @@ import { comparisonBuyingGuides } from "@/lib/comparison-buying-guides";
 export function ComparisonBuyingGuide({ slug }: { slug: string }) {
   const guide = comparisonBuyingGuides[slug];
   if (!guide) return null;
+  const [checkedDate, checkedLabel] = guide.checkedOn ?? ["2026-11-30", "30 November 2026"];
 
   return (
     <section aria-labelledby="comparison-buying-guide" className="border-b border-line pb-6">
       <h2 id="comparison-buying-guide" className="text-2xl font-bold text-ink">{guide.title}</h2>
       <p className="mt-3 max-w-4xl text-sm leading-6 text-muted">{guide.intro}</p>
-      <p className="mt-2 text-sm text-muted">{guide.market} retailer information checked on <time dateTime="2026-11-30">30 November 2026</time>.</p>
+      <p className="mt-2 text-sm text-muted">{guide.market} retailer information checked on <time dateTime={checkedDate}>{checkedLabel}</time>.</p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[520px] border-collapse text-left text-sm leading-6">
           <caption className="sr-only">{guide.title} buying checks</caption>
