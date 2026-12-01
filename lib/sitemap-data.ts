@@ -1,4 +1,4 @@
-import { featuredComparisons } from "@/lib/comparison-config";
+import { discoverableComparisons } from "@/lib/comparison-config";
 import { getComparisonPageData, type ComparisonPageData } from "@/lib/comparison-data";
 import { getCompanies } from "@/lib/data";
 import { shouldIndexPublishedBlog, shouldIndexBrandPage, shouldIndexCategoryPage, shouldIndexRankingPage } from "@/lib/indexing-rules";
@@ -89,7 +89,7 @@ export async function getRankingSitemapEntries(): Promise<SitemapEntry[]> {
 }
 
 export async function getComparisonSitemapEntries(): Promise<SitemapEntry[]> {
-  const comparisonData = await Promise.all(featuredComparisons.map((comparison) => getComparisonPageData(comparison)));
+  const comparisonData = await Promise.all(discoverableComparisons.map((comparison) => getComparisonPageData(comparison)));
   return comparisonData
     .filter((comparison): comparison is ComparisonPageData => Boolean(comparison?.shouldIndex))
     .map((comparison) => ({

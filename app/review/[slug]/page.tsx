@@ -20,7 +20,7 @@ import {
   buildGraph,
   buildReviewItemListSchema
 } from "@/lib/jsonLd";
-import { getRelatedBlogs, getRelatedBrands, getRelatedCategories, getRelatedComparisons, getRelatedRankingPages } from "@/lib/internal-links";
+import { getBrandPageComparisonLinks, getRelatedBlogs, getRelatedBrands, getRelatedCategories, getRelatedRankingPages } from "@/lib/internal-links";
 import { shouldIndexBrandPage } from "@/lib/indexing-rules";
 import { buildReviewIntelligence, getPilotEvidenceReviews, getReviewsForIntelligence, getReviewsMentioningTopic } from "@/lib/review-intelligence";
 import { formatReviewDate } from "@/lib/format";
@@ -198,7 +198,7 @@ export default async function CompanyReviewPage({ params }: Props) {
   const relatedBrands = getRelatedBrands(company, companies, 6);
   const relatedCategories = getRelatedCategories(company, 4);
   const relatedRankingPages = getRelatedRankingPages(company, 3);
-  const relatedComparisons = getRelatedComparisons(company, relatedBrands, 4);
+  const relatedComparisons = await getBrandPageComparisonLinks(company, relatedBrands, companies, 4);
   const relatedBlogs = getRelatedBlogs(company, blogs, 3);
   const intelligenceSample = buildReviewIntelligence(reviews);
   const intelligence = {

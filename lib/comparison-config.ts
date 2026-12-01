@@ -39,6 +39,29 @@ export function getComparisonConfig(slug: string): FeaturedComparison | null {
   };
 }
 
+export const editorialComparisonSlugs = [
+  "dfs-vs-furniture-village",
+  "xxxlutz-vs-ikea",
+  "weilai-concept-vs-rit-concept",
+  "rit-concept-vs-dc-concept",
+  "dfs-vs-oak-furnitureland",
+  "dfs-vs-sofology",
+  "sofology-vs-furniture-village",
+  "jysk-vs-ikea",
+  "habitat-vs-dunelm",
+  "pottery-barn-vs-ethan-allen",
+  "john-lewis-vs-ikea"
+];
+
+export const editorialComparisons = editorialComparisonSlugs
+  .map(getComparisonConfig)
+  .filter((comparison): comparison is FeaturedComparison => comparison !== null);
+
+export const discoverableComparisons = [
+  ...featuredComparisons,
+  ...editorialComparisons.filter((comparison) => !featuredComparisons.some(({ slug }) => slug === comparison.slug))
+];
+
 export function getComparisonSlugForBrands(brandASlug: string, brandBSlug: string) {
   const configured = featuredComparisons.find(
     (comparison) =>

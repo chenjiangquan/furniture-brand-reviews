@@ -1,5 +1,6 @@
-import { featuredComparisons, getComparisonSlugForBrands } from "@/lib/comparison-config";
+import { editorialComparisons, featuredComparisons, getComparisonSlugForBrands } from "@/lib/comparison-config";
 import { getComparisonPageData } from "@/lib/comparison-data";
+import { getCompanyBySlug } from "@/lib/data";
 import { categoryConfigs, companyMatchesKeywords, rankingConfigs, type SeoCategoryConfig } from "@/lib/seo-page-config";
 import { shouldIndexBlog, type BlogPost } from "@/lib/blogs";
 import type { Company } from "@/lib/types";
@@ -126,6 +127,32 @@ export function getRelatedComparisons(currentBrand: Company, relatedBrands: Comp
   return uniqueLinks([...configured, ...generated], limit);
 }
 
+export async function getBrandPageComparisonLinks(currentBrand: Company, relatedBrands: Company[], companies: Company[], limit = 4) {
+  const existing = getRelatedComparisons(currentBrand, relatedBrands, limit);
+  const pairs = editorialComparisons.filter(({ brandASlug, brandBSlug }) =>
+    brandASlug === currentBrand.slug || brandBSlug === currentBrand.slug
+  );
+  if (pairs.length === 0) return existing;
+
+  const links = await Promise.all(pairs.map(async ({ slug, brandASlug, brandBSlug }) => {
+    const otherSlug = brandASlug === currentBrand.slug ? brandBSlug : brandASlug;
+    const otherBrand = companies.find((brand) => brand.slug === otherSlug) ?? await getCompanyBySlug(otherSlug);
+    if (!otherBrand || !isPublicBrand(otherBrand)) return null;
+    return {
+      href: `/compare/${slug}`,
+      label: brandASlug === currentBrand.slug
+        ? `${currentBrand.name} vs ${otherBrand.name}`
+        : `${otherBrand.name} vs ${currentBrand.name}`
+    };
+  }));
+  const reversePaths = new Set(pairs.map(({ brandASlug, brandBSlug }) => `/compare/${brandBSlug}-vs-${brandASlug}`));
+
+  return uniqueLinks([
+    ...links.filter((link): link is NonNullable<typeof link> => link !== null),
+    ...existing.filter(({ href }) => !reversePaths.has(href))
+  ], limit);
+}
+
 export function getCategoryComparisons(config: SeoCategoryConfig, companies: Company[], limit = 5): InternalLink[] {
   const categoryBrands = companies
     .filter((company) => isPublicBrand(company) && companyMatchesKeywords(company, config.keywords))
@@ -156,8 +183,8 @@ export function getFeaturedComparisonLinks(limit = 5): InternalLink[] {
   }));
 }
 
-export async function getIndexableFeaturedComparisonLinks(limit = 5): Promise<InternalLink[]> {
-  const comparisonData = await Promise.all(featuredComparisons.map((comparison) => getComparisonPageData(comparison)));
+export async function getIndexableFeaturedComparisonLinks(limit = 5, comparisons = featuredComparisons): Promise<InternalLink[]> {
+  const comparisonData = await Promise.all(comparisons.map((comparison) => getComparisonPageData(comparison)));
 
   return comparisonData
     .filter((comparison) => Boolean(comparison?.shouldIndex))

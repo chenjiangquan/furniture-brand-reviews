@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
+import { discoverableComparisons } from "@/lib/comparison-config";
 import { getIndexableFeaturedComparisonLinks } from "@/lib/internal-links";
 import { createSeoMetadata } from "@/lib/seo";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = createSeoMetadata({
 });
 
 export default async function CompareIndexPage() {
-  const comparisons = await getIndexableFeaturedComparisonLinks(30);
+  const comparisons = await getIndexableFeaturedComparisonLinks(30, discoverableComparisons);
 
   return (
     <main className="bg-wash">
