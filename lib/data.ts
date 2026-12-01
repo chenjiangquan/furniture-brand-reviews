@@ -180,8 +180,7 @@ export const getApprovedReviewStatsForCompany = cache(async (companyId: string):
   return buildApprovedReviewStats(ratings);
 });
 
-export const getCompanies = cache(async (): Promise<Company[]> => {
-  noStore();
+async function fetchCompanies(): Promise<Company[]> {
   const supabase = getSupabase();
   if (!supabase) return sampleCompanies.map(normalizeCompany);
 
@@ -199,7 +198,14 @@ export const getCompanies = cache(async (): Promise<Company[]> => {
 
   const approvedReviews = await getAllApprovedReviewRatings();
   return applyApprovedReviewStats(companies, approvedReviews);
+}
+
+export const getCompanies = cache(async (): Promise<Company[]> => {
+  noStore();
+  return fetchCompanies();
 });
+
+export const getCompanyRecommendations = unstable_cache(fetchCompanies, ["review-company-recommendations-v1"], { revalidate: 60 });
 
 function toHomepageCompany(company: Company): HomepageCompany {
   return {
@@ -247,11 +253,12 @@ export const getHomepageCompanies = cache(async (): Promise<HomepageCompany[]> =
   return getCachedCompaniesWithApprovedStats();
 });
 
-export const getCompanyBySlug = cache(async (slug: string): Promise<Company | null> => {
+export const getCompanyRecordBySlug = cache(async (slug: string) => {
   noStore();
-  const sampleCompany = sampleCompanies.find((company) => company.slug === slug) ?? null;
+  const sampleCompany = sampleCompanies.find((company) => company.slug === slug);
+  const fallback = () => sampleCompany ? { company: normalizeCompany(sampleCompany), fromDatabase: false } : null;
   const supabase = getSupabase();
-  if (!supabase) return sampleCompany ? normalizeCompany(sampleCompany) : null;
+  if (!supabase) return fallback();
 
   const { data, error } = await supabase
     .from("companies")
@@ -261,12 +268,18 @@ export const getCompanyBySlug = cache(async (slug: string): Promise<Company | nu
 
   if (error) {
     console.error(error);
-    return sampleCompany ? normalizeCompany(sampleCompany) : null;
+    return fallback();
   }
 
   const company = data ? normalizeCompany(data) : sampleCompany ? normalizeCompany(sampleCompany) : null;
-  if (!company) return null;
+  return company ? { company, fromDatabase: true } : null;
+});
 
+export const getCompanyBySlug = cache(async (slug: string): Promise<Company | null> => {
+  const record = await getCompanyRecordBySlug(slug);
+  if (!record) return null;
+  const { company, fromDatabase } = record;
+  if (!fromDatabase) return company;
   const approvedStats = await getApprovedReviewStatsForCompany(company.id);
   return {
     ...company,

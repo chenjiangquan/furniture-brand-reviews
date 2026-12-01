@@ -1,4 +1,4 @@
-import { getApprovedReviewsForCompany, getCompanies, getCompanyBySlug } from "@/lib/data";
+import { getApprovedReviewStatsForCompany, getApprovedReviewsForCompany, getCompanies, getCompanyBySlug, type ApprovedReviewStats } from "@/lib/data";
 import { buildReviewIntelligence, getReviewsForIntelligence, type ReviewIntelligence } from "@/lib/review-intelligence";
 import type { FeaturedComparison } from "@/lib/comparison-config";
 import { shouldIndexComparisonPage } from "@/lib/indexing-rules";
@@ -8,6 +8,7 @@ export type ComparisonBrandData = {
   company: Company;
   reviews: ReviewWithReply[];
   intelligence: ReviewIntelligence;
+  ratingStats: ApprovedReviewStats;
 };
 
 export type ComparisonPageData = {
@@ -21,6 +22,16 @@ export type ComparisonPageData = {
 
 export function isComparisonIndexable(brandA: ComparisonBrandData, brandB: ComparisonBrandData) {
   return shouldIndexComparisonPage(brandA.intelligence.approvedReviewCount, brandB.intelligence.approvedReviewCount);
+}
+
+function buildComparisonBrand(company: Company, rawReviews: ReviewWithReply[], stats: ApprovedReviewStats): ComparisonBrandData {
+  const reviews = getReviewsForIntelligence(rawReviews);
+  return {
+    company,
+    reviews,
+    intelligence: buildReviewIntelligence(reviews),
+    ratingStats: stats.count ? stats : { ...stats, count: company.review_count, averageRating: company.average_rating }
+  };
 }
 
 function getLatestComparisonReviews(reviewsA: ReviewWithReply[], reviewsB: ReviewWithReply[]) {
@@ -51,30 +62,22 @@ export async function getComparisonPageData(comparison: FeaturedComparison): Pro
 
   if (!companyA || !companyB || companyA.id === companyB.id) return null;
 
-  const [rawReviewsA, rawReviewsB, companies] = await Promise.all([
+  const [rawReviewsA, rawReviewsB, companies, statsA, statsB] = await Promise.all([
     getApprovedReviewsForCompany(companyA.id),
     getApprovedReviewsForCompany(companyB.id),
-    getCompanies()
+    getCompanies(),
+    getApprovedReviewStatsForCompany(companyA.id),
+    getApprovedReviewStatsForCompany(companyB.id)
   ]);
 
-  const reviewsA = getReviewsForIntelligence(rawReviewsA);
-  const reviewsB = getReviewsForIntelligence(rawReviewsB);
-  const brandA = {
-    company: companyA,
-    reviews: reviewsA,
-    intelligence: buildReviewIntelligence(reviewsA)
-  };
-  const brandB = {
-    company: companyB,
-    reviews: reviewsB,
-    intelligence: buildReviewIntelligence(reviewsB)
-  };
+  const brandA = buildComparisonBrand(companyA, rawReviewsA, statsA);
+  const brandB = buildComparisonBrand(companyB, rawReviewsB, statsB);
 
   return {
     comparison,
     brandA,
     brandB,
-    latestReviews: getLatestComparisonReviews(reviewsA, reviewsB),
+    latestReviews: getLatestComparisonReviews(brandA.reviews, brandB.reviews),
     relatedComparisons: getRelatedComparisons(companyA, companyB, companies),
     shouldIndex: isComparisonIndexable(brandA, brandB)
   };

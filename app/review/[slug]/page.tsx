@@ -11,7 +11,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Rating } from "@/components/Rating";
 import { ReviewIntelligence } from "@/components/ReviewIntelligence";
 import { ReviewSummaryWithFilters } from "@/components/ReviewSummaryWithFilters";
-import { getApprovedReviewStatsForCompany, getApprovedReviewsForCompany, getCompanies, getCompanyBySlug, getRatingBreakdownFromStats } from "@/lib/data";
+import { getApprovedReviewStatsForCompany, getApprovedReviewsForCompany, getCompanies, getCompanyBySlug, getCompanyRecommendations, getCompanyRecordBySlug, getRatingBreakdownFromStats } from "@/lib/data";
 import { getPublishedBlogs } from "@/lib/blogs";
 import {
   buildBrandOrganizationSchema,
@@ -32,6 +32,7 @@ import type { ReviewWithReply } from "@/lib/types";
 type Props = { params: { slug: string } };
 
 const baseUrl = siteUrl;
+const reviewPerformancePilots = new Set(["dfs", "weilai-concept", "ethan-allen"]);
 
 const pilotQuestions = new Map([
   ["urban-outfitters-home", { question: "What do customers say about Urban Outfitters Home furniture quality?", topic: "Product quality" }],
@@ -174,18 +175,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CompanyReviewPage({ params }: Props) {
-  const company = await getCompanyBySlug(params.slug);
+  const useParallelReads = reviewPerformancePilots.has(params.slug);
+  const companyRecord = useParallelReads ? await getCompanyRecordBySlug(params.slug) : null;
+  const company = useParallelReads ? companyRecord?.company : await getCompanyBySlug(params.slug);
   if (!company) notFound();
   const affiliateLink = company.website ? getAwinAffiliateLink(company.website, company.slug) : null;
   const websiteUrl = affiliateLink?.url ?? company.website;
   const websiteRel = affiliateLink ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer";
 
-  const reviews = await getApprovedReviewsForCompany(company.id);
-  const approvedReviewStats = await getApprovedReviewStatsForCompany(company.id);
-  const totalApprovedReviewCount = approvedReviewStats.count || company.review_count;
-  const averageApprovedRating = approvedReviewStats.count ? approvedReviewStats.averageRating : company.average_rating;
+  const [reviews, approvedReviewStats, companies, blogs] = useParallelReads
+    ? await Promise.all([getApprovedReviewsForCompany(company.id), getApprovedReviewStatsForCompany(company.id), getCompanyRecommendations(), getPublishedBlogs()])
+    : [await getApprovedReviewsForCompany(company.id), await getApprovedReviewStatsForCompany(company.id), await getCompanies(), await getPublishedBlogs()] as const;
+  const useApprovedStats = approvedReviewStats.count > 0 || companyRecord?.fromDatabase;
+  const totalApprovedReviewCount = useApprovedStats ? approvedReviewStats.count : company.review_count;
+  const averageApprovedRating = useApprovedStats ? approvedReviewStats.averageRating : company.average_rating;
   const breakdown = getRatingBreakdownFromStats(
-    approvedReviewStats.count
+    useApprovedStats
       ? approvedReviewStats
       : {
           count: company.review_count,
@@ -193,8 +198,6 @@ export default async function CompanyReviewPage({ params }: Props) {
           ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
         }
   );
-  const companies = await getCompanies();
-  const blogs = await getPublishedBlogs();
   const relatedBrands = getRelatedBrands(company, companies, 6);
   const relatedCategories = getRelatedCategories(company, 4);
   const relatedRankingPages = getRelatedRankingPages(company, 3);

@@ -15,7 +15,8 @@ export function ComparisonReviewGuide({
 }) {
   const brandAName = brandA.company.name;
   const brandBName = brandB.company.name;
-  const totalReviews = brandA.intelligence.approvedReviewCount + brandB.intelligence.approvedReviewCount;
+  const sampleSizeA = brandA.intelligence.analysisReviewCount;
+  const sampleSizeB = brandB.intelligence.analysisReviewCount;
 
   return (
     <section className="grid gap-6 rounded-2xl border border-line bg-white p-6 shadow-sm">
@@ -34,8 +35,8 @@ export function ComparisonReviewGuide({
           <h3 className="font-bold text-ink">What this comparison can tell you</h3>
           <p className="mt-2 text-sm leading-6 text-muted">
             The comparison can show how many approved reviews each brand has, how customers rate them, and whether review text commonly
-            mentions delivery, product quality, customer service, returns or complaint-related issues. Across both brands, this comparison
-            currently draws on {totalReviews} approved {totalReviews === 1 ? "review" : "reviews"}.
+            mentions delivery, product quality, customer service, returns or complaint-related issues. Ratings and review totals match the full brand profiles.
+            Topic counts use a sample of recent approved reviews: {sampleSizeA} for {brandAName} and {sampleSizeB} for {brandBName}.
           </p>
         </article>
 

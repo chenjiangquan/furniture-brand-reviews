@@ -10,6 +10,7 @@ import { LatestReviewCard } from "@/components/LatestReviewCard";
 import { RatingStars } from "@/components/RatingStars";
 import { UkSofaPurchaseComparison } from "@/components/UkSofaPurchaseComparison";
 import { getPublishedBlogs, shouldIndexBlog } from "@/lib/blogs";
+import { getRatingBreakdownFromStats } from "@/lib/data";
 import { buildBreadcrumbSchema, buildFaqSchema, buildGraph, buildItemListSchema } from "@/lib/jsonLd";
 import { getRelatedBlogs, getRelatedCategories, getRelatedRankingPages } from "@/lib/internal-links";
 import { buildReviewIntelligence, getPilotEvidenceReviews } from "@/lib/review-intelligence";
@@ -22,7 +23,7 @@ function formatPercent(value: number) {
 }
 
 function getStarPercentage(brand: ComparisonBrandData, rating: number) {
-  return brand.intelligence.starDistribution.find((item) => item.rating === rating)?.percentage ?? 0;
+  return getRatingBreakdownFromStats(brand.ratingStats).find((item) => item.rating === rating)?.percentage ?? 0;
 }
 
 function getTopTopicLabels(brand: ComparisonBrandData) {
@@ -48,10 +49,10 @@ function BrandSummaryCard({ brand }: { brand: ComparisonBrandData }) {
           <h2 className="text-2xl font-bold text-ink">{company.name}</h2>
           <p className="mt-1 text-sm text-muted">{company.category}</p>
           <div className="mt-3">
-            <RatingStars rating={brand.intelligence.averageRating} size="medium" showValue />
+            <RatingStars rating={brand.ratingStats.averageRating} size="medium" showValue />
           </div>
           <p className="mt-2 text-sm font-semibold text-muted">
-            {brand.intelligence.approvedReviewCount} approved {brand.intelligence.approvedReviewCount === 1 ? "review" : "reviews"}
+            {brand.ratingStats.count} approved {brand.ratingStats.count === 1 ? "review" : "reviews"}
           </p>
         </div>
       </div>
@@ -67,7 +68,7 @@ function RatingBreakdown({ brand }: { brand: ComparisonBrandData }) {
     <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
       <h3 className="text-lg font-bold text-ink">{brand.company.name}</h3>
       <div className="mt-4 grid gap-3">
-        {brand.intelligence.starDistribution.map((item) => (
+        {getRatingBreakdownFromStats(brand.ratingStats).map((item) => (
           <div key={item.rating} className="grid grid-cols-[58px_1fr_44px] items-center gap-3 text-sm">
             <span className="font-bold text-ink">{item.rating}-star</span>
             <span className="h-2.5 overflow-hidden rounded-full bg-[#E5E7EB]">
@@ -126,7 +127,7 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
   const comparisonFaqs = [
     {
       question: `How is the ${brandAName} vs ${brandBName} comparison calculated?`,
-      answer: `This page compares approved customer reviews for ${brandAName} and ${brandBName}, including average rating, review count, delivery mentions, product quality mentions, customer service mentions and complaint signals.`
+      answer: `Ratings, review counts and star breakdowns use the same approved review totals as the ${brandAName} and ${brandBName} profiles. Delivery, quality, service and complaints are analysed from a sample of recent approved reviews.`
     },
     {
       question: `Does Furniture Brand Reviews decide whether ${brandAName} or ${brandBName} is better?`,
@@ -154,15 +155,15 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
       position: 1,
       name: brandAName,
       url: absoluteUrl(`/review/${brandA.company.slug}`),
-      ratingValue: brandA.intelligence.averageRating,
-      reviewCount: brandA.intelligence.approvedReviewCount
+      ratingValue: brandA.ratingStats.averageRating,
+      reviewCount: brandA.ratingStats.count
     },
     {
       position: 2,
       name: brandBName,
       url: absoluteUrl(`/review/${brandB.company.slug}`),
-      ratingValue: brandB.intelligence.averageRating,
-      reviewCount: brandB.intelligence.approvedReviewCount
+      ratingValue: brandB.ratingStats.averageRating,
+      reviewCount: brandB.ratingStats.count
     }
   ]);
 
@@ -220,7 +221,7 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm leading-6 text-muted">Both samples use the same criteria: published reviews marked Verified without a known import marker. The full brand ratings below use the existing review data for this comparison.</p>
+            <p className="mt-3 text-sm leading-6 text-muted">Both samples use the same criteria: published reviews marked Verified without a known import marker. The brand ratings below use all approved ratings, as on each brand profile.</p>
           </section>
         ) : null}
 
@@ -252,7 +253,7 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
                   <th className="px-4 py-3">Review count</th>
                   <th className="px-4 py-3">5-star percentage</th>
                   <th className="px-4 py-3">1-star percentage</th>
-                  <th className="px-4 py-3">Most mentioned topics</th>
+                  <th className="px-4 py-3">Most mentioned topics (sample)</th>
                   <th className="px-4 py-3">Full profile</th>
                 </tr>
               </thead>
@@ -262,11 +263,11 @@ export async function ComparisonPage({ data }: { data: ComparisonPageData }) {
                     <td className="px-4 py-3 font-bold text-ink">{brand.company.name}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <RatingStars rating={brand.intelligence.averageRating} size="small" />
-                        <span className="font-bold">{brand.intelligence.averageRating.toFixed(1)}</span>
+                        <RatingStars rating={brand.ratingStats.averageRating} size="small" />
+                        <span className="font-bold">{brand.ratingStats.averageRating.toFixed(1)}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-muted">{brand.intelligence.approvedReviewCount}</td>
+                    <td className="px-4 py-3 text-muted">{brand.ratingStats.count}</td>
                     <td className="px-4 py-3 text-muted">{formatPercent(getStarPercentage(brand, 5))}</td>
                     <td className="px-4 py-3 text-muted">{formatPercent(getStarPercentage(brand, 1))}</td>
                     <td className="px-4 py-3 text-muted">{getTopTopicLabels(brand)}</td>
